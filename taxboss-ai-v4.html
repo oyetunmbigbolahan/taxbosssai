@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxBoss AI — Tax Agent Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f6fb; --white:#fff; --navy:#0d1b3e; --navy2:#182d5a;
+  --blue:#2563eb; --blue2:#3b82f6; --blue-pale:#eff6ff;
+  --green:#10b981; --green-pale:#ecfdf5;
+  --orange:#f59e0b; --orange-pale:#fffbeb;
+  --red:#ef4444; --red-pale:#fef2f2;
+  --purple:#8b5cf6; --purple-pale:#f5f3ff;
+  --gold:#f0b429; --border:#e4e8f0; --text:#0f172a;
+  --muted:#64748b; --muted2:#94a3b8;
+  --sidebar-bg:#0d1b3e; --card-shadow:0 2px 8px rgba(0,0,0,.06);
+  --transition:all .3s ease;
+}
+[data-theme="dark"] {
+  --bg:#0f1117; --white:#1a1f2e; --navy:#e8edf8; --navy2:#c4cfe8;
+  --blue:#60a5fa; --blue2:#93c5fd; --blue-pale:rgba(96,165,250,.12);
+  --green:#34d399; --green-pale:rgba(52,211,153,.12);
+  --orange:#fbbf24; --orange-pale:rgba(251,191,36,.12);
+  --red:#f87171; --red-pale:rgba(248,113,113,.12);
+  --purple:#a78bfa; --purple-pale:rgba(167,139,250,.12);
+  --gold:#fbbf24; --border:#2a3347; --text:#e2e8f0;
+  --muted:#8899b4; --muted2:#5a6a84;
+  --sidebar-bg:#080c14; --card-shadow:0 2px 12px rgba(0,0,0,.4);
+}
+[data-theme="dark"] .sidebar{background:#080c14}
+[data-theme="dark"] .phone-frame{background:#0a0e1a}
+[data-theme="dark"] .ob-card{background:#1a1f2e;color:#e2e8f0}
+[data-theme="dark"] .ob-field input{background:#242b3d;border-color:#2a3347;color:#e2e8f0}
+[data-theme="dark"] #onboarding{background:#050810}
+[data-theme="dark"] .form-overlay{background:rgba(0,0,0,.8)}
+[data-theme="dark"] .form-modal{background:#1a1f2e}
+[data-theme="dark"] .field input,[data-theme="dark"] .field select,[data-theme="dark"] .field textarea{background:#242b3d;border-color:#2a3347;color:#e2e8f0}
+[data-theme="dark"] .search-input{background:#1a1f2e;border-color:#2a3347;color:#e2e8f0}
+[data-theme="dark"] .pill{background:#1a1f2e;color:#8899b4}
+[data-theme="dark"] .pill.active{background:#60a5fa;color:#0f1117;border-color:#60a5fa}
+[data-theme="dark"] .composer{background:#1a1f2e}
+[data-theme="dark"] .channel-btn{background:#242b3d;border-color:#2a3347}
+[data-theme="dark"] .channel-btn.active{background:rgba(96,165,250,.15);border-color:#60a5fa}
+[data-theme="dark"] .var-chip{background:#242b3d;border-color:#2a3347}
+[data-theme="dark"] .t-card{background:#1a1f2e}
+[data-theme="dark"] .t-card:hover,.t-card.selected{background:rgba(96,165,250,.1);border-color:#60a5fa}
+[data-theme="dark"] .auto-comm-card{background:#1a1f2e}
+[data-theme="dark"] .ob-step{background:#242b3d;border-color:#2a3347}
+[data-theme="dark"] .mob-nav{background:#080c14;border-color:#1a2133}
+[data-theme="dark"] .toast{background:#1a1f2e;border:1px solid #2a3347}
+[data-theme="dark"] .ptin-card{background:#1a1f2e}
+[data-theme="dark"] .ptin-stat{background:#242b3d}
+[data-theme="dark"] .report-drop{background:#1a1f2e;border-color:#2a3347}
+[data-theme="dark"] .report-drop:hover,.report-drop.drag-over{background:rgba(96,165,250,.08)}
+[data-theme="dark"] .rtab{background:#1a1f2e;border-color:#2a3347;color:#8899b4}
+[data-theme="dark"] .rtab.active{background:#60a5fa;color:#0f1117;border-color:#60a5fa}
+
+/* DARK MODE TOGGLE — JS-controlled via .is-dark class */
+.theme-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:24px;border-radius:20px;cursor:pointer;flex-shrink:0;
+  background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.25);
+  position:relative;transition:background .3s,border-color .3s;
+  user-select:none;
+}
+.theme-toggle .tt-thumb{
+  position:absolute;left:3px;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;line-height:1;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.theme-toggle.is-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.theme-toggle.is-dark .tt-thumb{transform:translateX(20px)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh}
+@keyframes popUp{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+/* ONBOARDING */
+#onboarding{position:fixed;inset:0;background:var(--navy);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px}
+.ob-card{background:var(--white);border-radius:28px;padding:48px 40px;max-width:480px;width:100%;text-align:center;box-shadow:0 40px 100px rgba(0,0,0,.4);animation:popUp .5s cubic-bezier(.34,1.56,.64,1)}
+.ob-emoji{font-size:56px;display:block;margin-bottom:16px;animation:pulse2 2s infinite}
+.ob-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:var(--navy);margin-bottom:8px}
+.ob-sub{font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:28px}
+.ob-steps{text-align:left;margin-bottom:28px;display:flex;flex-direction:column;gap:12px}
+.ob-step{display:flex;align-items:flex-start;gap:12px;background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--border)}
+.ob-step-num{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.ob-step-text{font-size:14px;line-height:1.5}
+.ob-step-text strong{color:var(--navy);display:block;margin-bottom:2px}
+.ob-step-text span{color:var(--muted);font-size:13px}
+.ob-field{text-align:left;margin-bottom:14px}
+.ob-field label{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.ob-field input{width:100%;background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 16px;font-family:'Nunito',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s}
+.ob-field input:focus{border-color:var(--blue)}
+.ob-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:14px;padding:16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 8px 24px rgba(37,99,235,.35)}
+.ob-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(37,99,235,.45)}
+.ob-skip{font-size:13px;color:var(--muted2);margin-top:14px;cursor:pointer;text-decoration:underline}
+.ob-skip:hover{color:var(--blue)}
+/* LAYOUT */
+.layout{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:250px;min-width:250px;background:var(--navy);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sb-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo-mark{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--gold)}
+.sb-logo-mark span{color:rgba(255,255,255,.6)}
+.sb-office-name{font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;font-weight:600}
+.sb-nav{padding:16px 12px;flex:1;overflow-y:auto}
+.sb-section{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:0 8px;margin:14px 0 6px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;color:rgba(255,255,255,.5);transition:all .2s;margin-bottom:2px;border:1px solid transparent}
+.sb-item:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.06)}
+.sb-item.active{color:var(--gold);background:rgba(240,180,41,.1);border-color:rgba(240,180,41,.15)}
+.sb-item-icon{font-size:17px;width:22px;text-align:center}
+.sb-badge{margin-left:auto;background:rgba(240,180,41,.2);color:var(--gold);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:800}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff}
+.sb-user-name{font-size:13px;font-weight:700;color:rgba(255,255,255,.8)}
+.sb-user-role{font-size:11px;color:rgba(255,255,255,.35)}
+/* MAIN */
+.main{flex:1;overflow-x:hidden}
+.page{display:none;padding:28px 28px 40px;animation:fadeUp .3s ease}
+.page.active{display:block}
+/* PAGE HEADER */
+.ph{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.ph-title{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1.5px;color:var(--navy);line-height:1}
+.ph-title .accent{color:var(--blue)}
+.ph-sub{font-size:13px;color:var(--muted);margin-top:5px;font-weight:500}
+.ph-actions{display:flex;gap:10px;flex-wrap:wrap}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+@media(max-width:960px){.stats{grid-template-columns:1fr 1fr}}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:14px;transition:all .2s}
+.sc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.sc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sci-blue{background:var(--blue-pale)}.sci-green{background:var(--green-pale)}.sci-orange{background:var(--orange-pale)}.sci-purple{background:var(--purple-pale)}
+.sc-val{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;color:var(--navy)}
+.sc-val.blue{color:var(--blue)}.sc-val.green{color:var(--green)}.sc-val.orange{color:var(--orange)}.sc-val.purple{color:var(--purple)}
+.sc-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
+.card-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:768px){.g2,.g3{grid-template-columns:1fr}}
+/* EMPTY */
+.empty{padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.empty-icon{font-size:52px;margin-bottom:16px}
+.empty-title{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.empty-desc{font-size:14px;color:var(--muted);line-height:1.6;max-width:320px;margin-bottom:24px}
+/* FORMS */
+.form-overlay{display:none;position:fixed;inset:0;background:rgba(13,27,62,.6);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.form-overlay.open{display:flex}
+.form-modal{background:var(--white);border-radius:22px;padding:32px;width:100%;max-width:520px;animation:popIn .3s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto}
+.form-modal.wide{max-width:680px}
+.fm-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1.5px;color:var(--navy);margin-bottom:4px}
+.fm-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:12px;padding:12px 15px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.field textarea{resize:vertical;height:90px}
+.g2-field{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* BUTTONS */
+.btn{padding:11px 20px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-blue{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.btn-blue:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(37,99,235,.35)}
+.btn-green{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-green:hover{transform:translateY(-1px)}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#7c3aed);color:#fff}
+.btn-purple:hover{transform:translateY(-1px)}
+.btn-orange{background:linear-gradient(135deg,var(--orange),#d97706);color:#fff}
+.btn-ghost{background:var(--bg);border:2px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-red{background:var(--red-pale);border:1.5px solid rgba(239,68,68,.2);color:var(--red)}
+.btn-red:hover{background:var(--red);color:#fff}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:9px}
+.btn-block{width:100%;justify-content:center}
+/* TIPS */
+.tip{background:linear-gradient(135deg,var(--blue-pale),rgba(37,99,235,.03));border:1.5px solid rgba(37,99,235,.15);border-radius:14px;padding:16px;font-size:13px;color:var(--muted);line-height:1.6;display:flex;gap:10px;align-items:flex-start}
+.tip-icon{font-size:20px;flex-shrink:0}
+.tip strong{color:var(--navy)}
+.tip-green{background:linear-gradient(135deg,var(--green-pale),rgba(16,185,129,.03));border-color:rgba(16,185,129,.2)}
+.tip-orange{background:linear-gradient(135deg,var(--orange-pale),rgba(245,158,11,.03));border-color:rgba(245,158,11,.2)}
+.tip-purple{background:linear-gradient(135deg,var(--purple-pale),rgba(139,92,246,.03));border-color:rgba(139,92,246,.2)}
+/* CLIENT TABLE */
+.search-bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;background:var(--white);border:2px solid var(--border);border-radius:12px;padding:10px 16px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--blue)}
+.filter-pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid var(--border);background:var(--white);color:var(--muted);transition:all .2s;font-family:'Nunito',sans-serif}
+.pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill:hover:not(.active){border-color:var(--blue);color:var(--blue)}
+.table-wrap{border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.t-head{display:grid;grid-template-columns:2.5fr 1.2fr 1fr 1.2fr auto;padding:12px 18px;background:var(--bg);border-bottom:1px solid var(--border);font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'JetBrains Mono',monospace}
+.t-row{display:grid;grid-template-columns:2.5fr 1.2fr 1fr 1.2fr auto;padding:14px 18px;border-bottom:1px solid rgba(228,232,240,.7);align-items:center;transition:background .15s;animation:slideIn .3s ease both}
+.t-row:last-child{border-bottom:none}
+.t-row:hover{background:var(--blue-pale)}
+.t-name{font-size:14px;font-weight:800;color:var(--navy)}
+.t-phone{font-size:11px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.t-year{font-size:13px;font-weight:700;color:var(--muted)}
+.t-refund{font-size:13px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace}
+.t-actions{display:flex;gap:6px;align-items:center}
+@media(max-width:800px){.t-head,.t-row{grid-template-columns:2fr 1fr auto}.t-head span:nth-child(2),.t-head span:nth-child(3),.t-row>*:nth-child(2),.t-row>*:nth-child(3){display:none}}
+/* STATUS BADGE */
+.sbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:800;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.sb-new{background:rgba(239,68,68,.08);color:var(--red)}.sb-contacted{background:var(--blue-pale);color:var(--blue)}.sb-booked{background:var(--orange-pale);color:var(--orange)}.sb-returned{background:var(--green-pale);color:var(--green)}
+.sb-dot{width:6px;height:6px;border-radius:50%}
+.sd-new{background:var(--red)}.sd-contacted{background:var(--blue)}.sd-booked{background:var(--orange)}.sd-returned{background:var(--green)}
+/* MESSAGE COMPOSER */
+.composer{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:22px}
+.channel-btns{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.channel-btn{flex:1;min-width:90px;padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--bg);cursor:pointer;text-align:center;transition:all .2s;font-family:'Nunito',sans-serif}
+.channel-btn.active{border-color:var(--blue);background:var(--blue-pale)}
+.channel-btn:hover:not(.active){border-color:var(--muted2)}
+.cb-icon{font-size:22px;display:block;margin-bottom:4px}
+.cb-label{font-size:12px;font-weight:700;color:var(--navy)}
+.var-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.var-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:var(--bg);border:1.5px solid var(--border);color:var(--blue);cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace}
+.var-chip:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* PHONE PREVIEW */
+.phone-frame{background:var(--navy);border-radius:32px;padding:20px 16px;box-shadow:0 20px 60px rgba(13,27,62,.35);max-width:260px;margin:0 auto}
+.pf-status{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.4);font-family:'JetBrains Mono',monospace;margin-bottom:14px}
+.pf-header{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.pf-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-size:14px}
+.pf-name{font-size:12px;font-weight:700;color:rgba(255,255,255,.9)}
+.pf-sub{font-size:10px;color:rgba(255,255,255,.4)}
+.pf-msgs{display:flex;flex-direction:column;gap:8px;min-height:140px}
+.pf-msg{padding:10px 13px;border-radius:16px;font-size:12px;line-height:1.5;max-width:88%}
+.pf-out{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.pf-in{background:rgba(255,255,255,.1);color:rgba(255,255,255,.9);align-self:flex-start;border-bottom-left-radius:4px}
+.pf-time{font-size:10px;color:rgba(255,255,255,.3);text-align:center;font-family:'JetBrains Mono',monospace}
+/* TEMPLATES */
+.template-grid{display:flex;flex-direction:column;gap:10px}
+.t-card{border:2px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:all .2s;background:var(--white)}
+.t-card:hover,.t-card.selected{border-color:var(--blue);background:var(--blue-pale)}
+.tc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tc-name{font-size:14px;font-weight:800;color:var(--navy)}
+.tc-tag{font-size:10px;font-weight:800;background:var(--blue-pale);color:var(--blue);border-radius:20px;padding:3px 10px;font-family:'JetBrains Mono',monospace}
+.tc-preview{font-size:12px;color:var(--muted);line-height:1.5}
+/* ACTIVITY */
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid rgba(228,232,240,.6);animation:slideIn .3s ease both}
+.activity-item:last-child{border-bottom:none}
+.ai-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.aii-blue{background:var(--blue-pale)}.aii-green{background:var(--green-pale)}.aii-orange{background:var(--orange-pale)}.aii-purple{background:var(--purple-pale)}
+.ai-content{flex:1}
+.ai-title{font-size:13px;font-weight:700;color:var(--navy)}
+.ai-time{font-size:11px;color:var(--muted2);margin-top:2px;font-family:'JetBrains Mono',monospace}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;border-radius:14px;padding:14px 20px;font-size:14px;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.25);z-index:900;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:10px;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+/* MOBILE */
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid rgba(255,255,255,.08);padding:8px 0 16px;z-index:50}
+@media(max-width:900px){.sidebar{display:none}.mob-nav{display:flex;justify-content:space-around}.page{padding:18px 14px 80px}.stats{grid-template-columns:1fr 1fr}}
+.mn-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:rgba(255,255,255,.4);font-size:10px;font-weight:700;transition:color .2s;padding:4px 12px}
+.mn-item.active{color:var(--gold)}
+.mn-item-icon{font-size:22px}
+/* PTIN PORTALS */
+.ptin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ptin-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px;transition:all .2s}
+.ptin-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.ptin-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ptin-avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--purple),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:800;flex-shrink:0}
+.ptin-name{font-size:15px;font-weight:800;color:var(--navy)}
+.ptin-id{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.ptin-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ptin-stat{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.ptin-stat-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--navy)}
+.ptin-stat-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.ptin-actions{display:flex;gap:8px}
+/* PAYROLL */
+.payroll-head{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:8px;padding:12px 18px;background:var(--bg);border-bottom:1px solid var(--border);font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'JetBrains Mono',monospace}
+.payroll-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:8px;padding:14px 18px;border-bottom:1px solid rgba(228,232,240,.7);align-items:center;animation:slideIn .3s ease both}
+.payroll-row:hover{background:var(--blue-pale)}
+.payroll-row:last-child{border-bottom:none}
+.pay-name{font-size:14px;font-weight:800;color:var(--navy)}
+.pay-val{font-size:13px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.pay-green{color:var(--green)}.pay-blue{color:var(--blue)}.pay-orange{color:var(--orange)}
+/* REPORT DROP */
+.report-drop{border:2px dashed var(--border);border-radius:16px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;background:var(--white)}
+.report-drop:hover,.report-drop.drag-over{border-color:var(--blue);background:var(--blue-pale)}
+.report-drop-icon{font-size:48px;margin-bottom:12px}
+.report-drop-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.report-drop-sub{font-size:13px;color:var(--muted)}
+.report-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.rtab{padding:10px 20px;border-radius:10px;border:2px solid var(--border);background:var(--white);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;color:var(--muted)}
+.rtab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* AI CALC */
+.ai-result{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:16px;padding:24px;color:#fff}
+.ai-result-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--gold);margin-bottom:16px}
+.ai-breakdown{display:flex;flex-direction:column;gap:10px}
+.ai-line{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,.06);border-radius:10px}
+.ai-line-label{font-size:13px;color:rgba(255,255,255,.7)}
+.ai-line-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:#fff}
+.ai-spinner{width:20px;height:20px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+/* IMPORT */
+.import-step{display:flex;align-items:flex-start;gap:14px;padding:16px;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin-bottom:10px}
+.import-step-num{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.import-preview{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:16px}
+.import-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr;padding:10px 16px;border-bottom:1px solid rgba(228,232,240,.5);font-size:13px}
+.import-head{background:var(--bg);font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+/* AUTO COMM */
+.auto-comm-card{border:1px solid var(--border);border-radius:14px;padding:18px;background:var(--white);margin-bottom:12px}
+.auto-comm-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.auto-comm-title{font-size:14px;font-weight:800;color:var(--navy)}
+.toggle{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{width:44px;height:24px;background:var(--border);border-radius:12px;transition:background .2s}
+.toggle input:checked + .toggle-track{background:var(--green)}
+.toggle-thumb{position:absolute;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle input:checked ~ .toggle-thumb{transform:translateX(20px)}
+.trigger-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--purple-pale);color:var(--purple);border:1px solid rgba(139,92,246,.2);margin-right:6px;margin-bottom:4px}
+/* SECTION BANNER */
+.section-banner{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:16px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:16px;color:#fff}
+.sb-banner-icon{font-size:32px}
+.sb-banner-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--gold)}
+.sb-banner-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:2px}
+
+/* RIPPLE */
+@keyframes rippleAnim{to{transform:scale(2.5);opacity:0}}
+
+/* SMOOTH PAGE TRANSITIONS */
+.page{display:none;padding:28px 28px 40px;animation:fadeUp .35s ease}
+.page.active{display:block}
+
+/* INTERACTIVE STAT CARDS */
+.sc{cursor:default;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0),rgba(255,255,255,.04));opacity:0;transition:opacity .2s;border-radius:16px;pointer-events:none}
+.sc:hover::after{opacity:1}
+
+/* GLOWING ACTIVE NAV */
+.sb-item.active{position:relative}
+.sb-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+
+/* CARD HOVER LIFT */
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px;transition:box-shadow .2s,transform .2s}
+
+/* ANIMATED PLACEHOLDER */
+.search-input::placeholder{transition:color .2s}
+.search-input:focus::placeholder{color:var(--muted2)}
+
+/* PULSING NEW BADGE */
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(240,180,41,.4)}70%{box-shadow:0 0 0 6px rgba(240,180,41,0)}}
+.sb-badge{animation:badgePulse 2.5s infinite}
+
+/* SETTINGS CARD DARK MODE */
+[data-theme="dark"] .settings-card-info{color:var(--text)}
+</style>
+</head>
+<body>
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-card">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+      <div class="theme-toggle" id="darkToggleOb" onclick="toggleDarkMode()" title="Toggle dark/light mode" style="background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.15)">
+        <div class="tt-thumb" id="ttThumbOb">☀️</div>
+      </div>
+    </div>
+    <span class="ob-emoji">👋</span>
+    <div class="ob-title">Welcome to TaxBoss AI</div>
+    <div class="ob-sub">Your complete Tax Agent Platform. Set up your office in 60 seconds — manage PTIN holders, payroll, clients, and more.</div>
+    <div class="ob-steps">
+      <div class="ob-step"><div class="ob-step-num">1</div><div class="ob-step-text"><strong>Set up your office</strong><span>Enter your name and office details</span></div></div>
+      <div class="ob-step"><div class="ob-step-num">2</div><div class="ob-step-text"><strong>Add PTIN holders &amp; clients</strong><span>Import preparers and past clients in bulk</span></div></div>
+      <div class="ob-step"><div class="ob-step-num">3</div><div class="ob-step-text"><strong>Run payroll &amp; send messages</strong><span>AI auto-calculates splits, you click send</span></div></div>
+    </div>
+    <div class="ob-field"><label>Your Name</label><input type="text" id="obName" placeholder="e.g. Marcus Johnson"></div>
+    <div class="ob-field"><label>Tax Office Name</label><input type="text" id="obOffice" placeholder="e.g. Johnson Tax Services"></div>
+    <div class="ob-field"><label>Your Phone Number</label><input type="tel" id="obPhone" placeholder="(555) 000-0000"></div>
+    <button class="ob-btn" onclick="completeOnboarding()">🚀 Let's Get Started!</button>
+    <div class="ob-skip" onclick="skipOnboarding()">Skip setup for now</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="layout" id="appLayout" style="display:none;">
+  <aside class="sidebar">
+    <div class="sb-logo" style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div class="sb-logo-mark">TaxBoss<span>AI</span></div>
+        <div class="sb-office-name" id="sbOfficeName">My Tax Office</div>
+      </div>
+      <div class="theme-toggle" id="darkToggle" onclick="toggleDarkMode()" title="Toggle dark mode">
+        <div class="tt-thumb" id="ttThumb">☀️</div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="sb-item active" onclick="goTo('dashboard')"><span class="sb-item-icon">🏠</span> Dashboard</div>
+      <div class="sb-item" onclick="goTo('clients')"><span class="sb-item-icon">👥</span> My Clients <span class="sb-badge" id="clientCount">0</span></div>
+      <div class="sb-item" onclick="goTo('messages')"><span class="sb-item-icon">💬</span> Send Messages</div>
+      <div class="sb-item" onclick="goTo('templates')"><span class="sb-item-icon">📝</span> Templates</div>
+      <div class="sb-section">PTIN Management</div>
+      <div class="sb-item" onclick="goTo('ptin')"><span class="sb-item-icon">🪪</span> PTIN Portals <span class="sb-badge" id="ptinCount">0</span></div>
+      <div class="sb-item" onclick="goTo('payroll')"><span class="sb-item-icon">💰</span> Payroll Splits</div>
+      <div class="sb-item" onclick="goTo('autocomm')"><span class="sb-item-icon">📡</span> Auto Communication</div>
+      <div class="sb-section">Data &amp; AI</div>
+      <div class="sb-item" onclick="goTo('reports')"><span class="sb-item-icon">📊</span> TPG &amp; RA Reports</div>
+      <div class="sb-item" onclick="goTo('aicalc')"><span class="sb-item-icon">🤖</span> AI Auto-Calculate</div>
+      <div class="sb-item" onclick="goTo('bulkimport')"><span class="sb-item-icon">📥</span> Bulk Import</div>
+      <div class="sb-section">Track</div>
+      <div class="sb-item" onclick="goTo('activity')"><span class="sb-item-icon">📋</span> Activity Log</div>
+      <div class="sb-item" onclick="goTo('settings')"><span class="sb-item-icon">⚙️</span> Settings</div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user" onclick="goTo('settings')">
+        <div class="sb-avatar" id="sbInitial">?</div>
+        <div><div class="sb-user-name" id="sbUserName">Your Name</div><div class="sb-user-role">ERO Office Owner</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph">
+        <div><div class="ph-title">YOUR <span class="accent">DASHBOARD</span></div><div class="ph-sub" id="dashGreeting">Welcome! Set up your office to get started.</div></div>
+        <div class="ph-actions"><button class="btn btn-ghost btn-sm" onclick="goTo('bulkimport')">📥 Bulk Import</button><button class="btn btn-blue" onclick="openAddClient()">+ Add Client</button></div>
+      </div>
+      <div class="stats">
+        <div class="sc"><div class="sc-icon sci-blue">👥</div><div class="sc-info"><div class="sc-val blue" id="s1">0</div><div class="sc-label">Total Clients</div></div></div>
+        <div class="sc"><div class="sc-icon sci-purple">🪪</div><div class="sc-info"><div class="sc-val purple" id="s5">0</div><div class="sc-label">PTIN Holders</div></div></div>
+        <div class="sc"><div class="sc-icon sci-orange">📅</div><div class="sc-info"><div class="sc-val orange" id="s3">0</div><div class="sc-label">Booked</div></div></div>
+        <div class="sc"><div class="sc-icon sci-green">💰</div><div class="sc-info"><div class="sc-val green" id="s4">$0</div><div class="sc-label">Est. Revenue</div></div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-title">🎯 Your Next Steps</div><div id="nextSteps"></div></div>
+        <div class="card"><div class="card-title">📋 Recent Activity</div><div id="dashActivity"><div class="empty"><div class="empty-icon">📭</div><div class="empty-title">Nothing yet</div><div class="empty-desc">Your activity will appear here.</div></div></div></div>
+      </div>
+      <div class="g3">
+        <div class="card" style="margin-bottom:0"><div class="card-title">⚡ Quick Send</div><div class="tip" style="margin-bottom:12px"><span class="tip-icon">💡</span><span>Send to <strong id="uncontactedCount">0</strong> un-contacted clients.</span></div><button class="btn btn-blue btn-block" onclick="goTo('messages')">📲 Go to Messages →</button></div>
+        <div class="card" style="margin-bottom:0"><div class="card-title">💰 Run Payroll</div><div class="tip tip-green" style="margin-bottom:12px"><span class="tip-icon">🤖</span><span>AI auto-calculates splits including marketing fees.</span></div><button class="btn btn-green btn-block" onclick="goTo('payroll')">💰 Open Payroll →</button></div>
+        <div class="card" style="margin-bottom:0"><div class="card-title">📊 Import Report</div><div class="tip tip-orange" style="margin-bottom:12px"><span class="tip-icon">📁</span><span>Upload TPG or RA report for auto-processing.</span></div><button class="btn btn-orange btn-block" onclick="goTo('reports')">📊 TPG &amp; RA →</button></div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+      <div class="ph">
+        <div><div class="ph-title">MY <span class="accent">CLIENTS</span></div><div class="ph-sub">Manage your past tax clients here</div></div>
+        <div class="ph-actions"><button class="btn btn-ghost" onclick="goTo('bulkimport')">📥 Bulk Import</button><button class="btn btn-blue" onclick="openAddClient()">+ Add Client</button></div>
+      </div>
+      <div class="tip" style="margin-bottom:18px"><span class="tip-icon">💡</span><span><strong>Pro tip:</strong> Use <strong>Bulk Import</strong> to add many clients at once from a CSV file.</span></div>
+      <div class="search-bar">
+        <input class="search-input" type="text" placeholder="🔍 Search by name or phone..." id="clientSearch" oninput="renderClients()">
+        <div class="filter-pills">
+          <span class="pill active" data-f="all" onclick="setPill(this)">All</span>
+          <span class="pill" data-f="new" onclick="setPill(this)">Not Contacted</span>
+          <span class="pill" data-f="contacted" onclick="setPill(this)">Contacted</span>
+          <span class="pill" data-f="booked" onclick="setPill(this)">Booked</span>
+          <span class="pill" data-f="returned" onclick="setPill(this)">Returned</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="t-head"><span>Client</span><span>Last Year</span><span>Refund</span><span>Status</span><span>Actions</span></div>
+        <div id="clientTableBody"></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="page" id="page-messages">
+      <div class="ph"><div><div class="ph-title">SEND <span class="accent">MESSAGES</span></div><div class="ph-sub">Reach out to clients and PTIN holders</div></div></div>
+      <div class="g2">
+        <div>
+          <div class="composer">
+            <div class="card-title">📝 Compose Your Message</div>
+            <div class="field"><label>Who to Send To</label>
+              <select id="msgTo" onchange="updateRecipientCount()">
+                <option value="all">All My Clients</option>
+                <option value="new">Not Contacted Only (recommended)</option>
+                <option value="contacted">Previously Contacted</option>
+                <option value="ptin">PTIN Holders Only</option>
+              </select>
+            </div>
+            <div class="field"><label>Choose Channel</label>
+              <div class="channel-btns">
+                <div class="channel-btn active" data-ch="sms" onclick="selectChannel(this)"><span class="cb-icon">📱</span><span class="cb-label">SMS Text</span></div>
+                <div class="channel-btn" data-ch="whatsapp" onclick="selectChannel(this)"><span class="cb-icon">💬</span><span class="cb-label">WhatsApp</span></div>
+                <div class="channel-btn" data-ch="email" onclick="selectChannel(this)"><span class="cb-icon">📧</span><span class="cb-label">Email</span></div>
+              </div>
+            </div>
+            <div class="field"><label>Your Message</label>
+              <div class="var-chips">
+                <span class="var-chip" onclick="insertVar('{client_name}')">+ Client Name</span>
+                <span class="var-chip" onclick="insertVar('{your_name}')">+ Your Name</span>
+                <span class="var-chip" onclick="insertVar('{office_name}')">+ Office Name</span>
+                <span class="var-chip" onclick="insertVar('{phone}')">+ Your Phone</span>
+                <span class="var-chip" onclick="insertVar('{ptin}')">+ PTIN #</span>
+              </div>
+              <textarea id="msgText" oninput="updatePhonePreview()">Hi {client_name}! 👋 This is {your_name} from {office_name}. Tax season is coming up and we'd love to help you file again this year and get your maximum refund!
+
+Reply YES to book your appointment or call us at {phone}. 🎯</textarea>
+            </div>
+            <div id="recipientCount" style="font-size:13px;color:var(--muted);margin-bottom:14px;font-weight:600"></div>
+            <button class="btn btn-blue btn-block" onclick="sendMessages()">📲 Send Message</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">📱 Preview</div>
+            <div class="phone-frame">
+              <div class="pf-status"><span id="pfOffice">Tax Office</span><span>Now</span></div>
+              <div class="pf-header"><div class="pf-avatar">🏢</div><div><div class="pf-name" id="pfOfficeName">Tax Office</div><div class="pf-sub">Tax Office</div></div></div>
+              <div class="pf-msgs">
+                <div class="pf-time">Today</div>
+                <div class="pf-msg pf-out" id="phonePreviewText">Your message preview will appear here as you type.</div>
+                <div class="pf-msg pf-in">YES! I'd like to book 👍</div>
+              </div>
+            </div>
+          </div>
+          <div class="tip"><span class="tip-icon">⭐</span><span><strong>Best time to send:</strong> Tuesday–Thursday, 10am–2pm. October–November gets the best response rates.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <div class="page" id="page-templates">
+      <div class="ph"><div><div class="ph-title">MESSAGE <span class="accent">TEMPLATES</span></div><div class="ph-sub">Proven messages that get clients to respond and book</div></div></div>
+      <div class="tip" style="margin-bottom:20px"><span class="tip-icon">💡</span><span><strong>How to use:</strong> Click any template to preview it, then click "Use This Template" to load it into your composer.</span></div>
+      <div class="g2">
+        <div><div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Choose a Template</div><div class="template-grid" id="templateGrid"></div></div>
+        <div><div class="card"><div class="card-title">👀 Preview</div><div class="phone-frame" style="margin-bottom:16px"><div class="pf-status"><span>Your Office</span><span>Now</span></div><div class="pf-msgs"><div class="pf-time">October</div><div class="pf-msg pf-out" id="tplPreviewText" style="font-size:12px">Select a template to see the preview here.</div></div></div><button class="btn btn-blue btn-block" id="useTplBtn" onclick="useTemplate()" disabled>Use This Template →</button></div></div>
+      </div>
+    </div>
+
+    <!-- PTIN PORTALS -->
+    <div class="page" id="page-ptin">
+      <div class="ph">
+        <div><div class="ph-title">PTIN <span class="accent">PORTALS</span></div><div class="ph-sub">Individual dashboards for each PTIN holder</div></div>
+        <div class="ph-actions"><button class="btn btn-ghost" onclick="goTo('bulkimport')">📥 Bulk Import</button><button class="btn btn-blue" onclick="openAddPtin()">+ Add PTIN Holder</button></div>
+      </div>
+      <div class="section-banner"><div class="sb-banner-icon">🪪</div><div><div class="sb-banner-title">PTIN Holder Portals</div><div class="sb-banner-sub">Each PTIN holder gets their own dashboard showing clients, filings, and payroll. Automated notifications keep them updated — no manual emails needed.</div></div></div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc"><div class="sc-icon sci-purple">🪪</div><div class="sc-info"><div class="sc-val purple" id="pt-total">0</div><div class="sc-label">Total PTIN Holders</div></div></div>
+        <div class="sc"><div class="sc-icon sci-green">✅</div><div class="sc-info"><div class="sc-val green" id="pt-active">0</div><div class="sc-label">Active This Season</div></div></div>
+        <div class="sc"><div class="sc-icon sci-orange">💰</div><div class="sc-info"><div class="sc-val orange" id="pt-earnings">$0</div><div class="sc-label">Total Earnings Owed</div></div></div>
+      </div>
+      <div class="ptin-grid" id="ptinGrid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">🪪</div><div class="empty-title">No PTIN holders yet</div><div class="empty-desc">Add your tax preparers to give them their own portal with a dashboard, client list, and automated communications.</div><button class="btn btn-blue" onclick="openAddPtin()">+ Add First PTIN Holder</button></div>
+      </div>
+    </div>
+
+    <!-- PAYROLL SPLITS -->
+    <div class="page" id="page-payroll">
+      <div class="ph">
+        <div><div class="ph-title">PAYROLL <span class="accent">SPLITS</span></div><div class="ph-sub">Automated payroll with marketing fee splits for all PTIN holders</div></div>
+        <div class="ph-actions"><button class="btn btn-ghost" onclick="goTo('aicalc')">🤖 AI Calculate</button><button class="btn btn-blue" onclick="runPayroll()">▶️ Run Payroll Now</button></div>
+      </div>
+      <div class="section-banner"><div class="sb-banner-icon">💰</div><div><div class="sb-banner-title">Automated Payroll in 2 Minutes or Less</div><div class="sb-banner-sub">No more cross-referencing loan summary reports. No more manual entries. AI auto-calculates splits including marketing fees in seconds.</div></div></div>
+      <div class="g2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-title">⚙️ Payroll Settings</div>
+          <div class="field"><label>Preparer Split %</label><input type="number" id="preparerSplit" value="60" min="0" max="100" oninput="updatePayrollCalc()"></div>
+          <div class="field"><label>Office Split %</label><input type="number" id="officeSplit" value="30" min="0" max="100" oninput="updatePayrollCalc()"></div>
+          <div class="field"><label>Marketing Fee %</label><input type="number" id="marketingFee" value="10" min="0" max="100" oninput="updatePayrollCalc()"></div>
+          <div class="tip" style="margin-top:8px"><span class="tip-icon">ℹ️</span><span>All percentages must add up to <strong>100%</strong>. Marketing fees are deducted before payroll runs.</span></div>
+        </div>
+        <div class="card"><div class="card-title">📊 Payroll Summary</div><div id="payrollSummary"><div class="empty" style="padding:20px 0"><div class="empty-icon">💰</div><div class="empty-title" style="font-size:15px">No payroll data yet</div><div class="empty-desc" style="font-size:13px">Add PTIN holders, then run payroll.</div></div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 Payroll by PTIN Holder</div>
+        <div class="table-wrap">
+          <div class="payroll-head"><span>Preparer</span><span>Gross Fees</span><span>Mkt Fee</span><span>Preparer Pay</span><span>Office Pay</span><span>Action</span></div>
+          <div id="payrollTable"><div class="empty" style="padding:32px"><div class="empty-icon">💳</div><div class="empty-title" style="font-size:15px">No PTIN holders added yet</div><div class="empty-desc" style="font-size:13px">Add PTIN holders in the PTIN Portals section first.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTO COMMUNICATION -->
+    <div class="page" id="page-autocomm">
+      <div class="ph"><div><div class="ph-title">AUTO <span class="accent">COMMUNICATION</span></div><div class="ph-sub">Automated messages sent to PTIN holders based on triggers</div></div></div>
+      <div class="section-banner"><div class="sb-banner-icon">📡</div><div><div class="sb-banner-title">No More Manual Emails or Messages to PTIN Holders</div><div class="sb-banner-sub">Set up once. TaxBoss AI sends automatically based on triggers like payroll runs, new clients, and status changes.</div></div></div>
+      <div class="g2">
+        <div>
+          <div class="auto-comm-card"><div class="auto-comm-header"><div><div class="auto-comm-title">💰 Payroll Notification</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Sent when payroll is processed</div></div><label class="toggle"><input type="checkbox" id="tog1" checked onchange="toggleAuto('tog1','Payroll Notifications')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div><div><span class="trigger-chip">🔔 Payroll Run</span><span class="trigger-chip">📱 SMS + Email</span></div></div>
+          <div class="auto-comm-card"><div class="auto-comm-header"><div><div class="auto-comm-title">📋 New Client Assigned</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Notifies preparer when a new client is assigned</div></div><label class="toggle"><input type="checkbox" id="tog2" checked onchange="toggleAuto('tog2','New Client Assignment')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div><div><span class="trigger-chip">🔔 Client Added</span><span class="trigger-chip">💬 WhatsApp</span></div></div>
+          <div class="auto-comm-card"><div class="auto-comm-header"><div><div class="auto-comm-title">📊 Weekly Summary Report</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Sent every Monday morning</div></div><label class="toggle"><input type="checkbox" id="tog3" onchange="toggleAuto('tog3','Weekly Summary')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div><div><span class="trigger-chip">🔔 Every Monday</span><span class="trigger-chip">📧 Email</span></div></div>
+          <div class="auto-comm-card"><div class="auto-comm-header"><div><div class="auto-comm-title">🎯 Appointment Booked</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Notify preparer when their client books</div></div><label class="toggle"><input type="checkbox" id="tog4" checked onchange="toggleAuto('tog4','Appointment Booked')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div><div><span class="trigger-chip">🔔 Status → Booked</span><span class="trigger-chip">📱 SMS</span></div></div>
+          <div class="auto-comm-card"><div class="auto-comm-header"><div><div class="auto-comm-title">⚠️ Missing Document Alert</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Alert when client docs are overdue</div></div><label class="toggle"><input type="checkbox" id="tog5" onchange="toggleAuto('tog5','Missing Doc Alert')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div><div><span class="trigger-chip">🔔 48hr No Docs</span><span class="trigger-chip">📱 SMS + Email</span></div></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">✉️ Custom Message Template</div>
+            <div class="field"><label>Automation Type</label><select><option>Payroll Notification</option><option>New Client Assigned</option><option>Weekly Summary</option><option>Appointment Booked</option><option>Custom Trigger</option></select></div>
+            <div class="field"><label>Message Template</label><textarea style="height:120px">Hi {ptin_name}! Your payroll has been processed. Earnings: ${amount}. Log in to view your full breakdown. — {office_name}</textarea></div>
+            <div class="var-chips" style="margin-bottom:12px"><span class="var-chip">{ptin_name}</span><span class="var-chip">{amount}</span><span class="var-chip">{office_name}</span><span class="var-chip">{date}</span></div>
+            <button class="btn btn-purple btn-block" onclick="saveAutoTemplate()">💾 Save Template</button>
+          </div>
+          <div class="card" style="margin-bottom:0"><div class="card-title">📈 Stats</div><div style="font-size:13px;color:var(--muted)">Automations active: <strong id="activeAutoCount" style="color:var(--purple)">3</strong></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TPG & RA REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="ph"><div><div class="ph-title">TPG &amp; RA <span class="accent">REPORTS</span></div><div class="ph-sub">Upload loan summary reports for auto-processing</div></div></div>
+      <div class="section-banner"><div class="sb-banner-icon">📊</div><div><div class="sb-banner-title">No More Cross-Referencing Loan Reports</div><div class="sb-banner-sub">Upload your TPG or RA report and TaxBoss AI automatically matches clients, calculates splits, and updates payroll — zero manual entry.</div></div></div>
+      <div class="report-tabs">
+        <button class="rtab active" onclick="switchReport(this,'rpt-tpg')">📄 TPG Reports</button>
+        <button class="rtab" onclick="switchReport(this,'rpt-ra')">📄 RA Reports</button>
+        <button class="rtab" onclick="switchReport(this,'rpt-done')">✅ Processed</button>
+      </div>
+      <div id="rpt-tpg">
+        <div class="g2">
+          <div>
+            <div class="report-drop" onclick="document.getElementById('tpgFile').click()" ondragover="dragOver(event,this)" ondragleave="dragLeave(this)" ondrop="handleFileDrop(event,'tpg',this)">
+              <input type="file" id="tpgFile" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleFileSelect(event,'tpg')">
+              <div class="report-drop-icon">📄</div><div class="report-drop-title">Upload TPG Loan Summary Report</div><div class="report-drop-sub">Drag &amp; drop CSV/Excel, or click to browse</div>
+            </div>
+            <div class="tip" style="margin-top:16px"><span class="tip-icon">💡</span><span>TaxBoss AI reads your TPG report, matches rows to PTIN holders, auto-calculates payroll splits, and marks records as processed.</span></div>
+          </div>
+          <div class="card"><div class="card-title">📋 TPG Preview</div><div id="tpgPreview"><div class="empty" style="padding:24px"><div class="empty-icon">📄</div><div class="empty-title" style="font-size:15px">No file uploaded yet</div></div></div></div>
+        </div>
+      </div>
+      <div id="rpt-ra" style="display:none">
+        <div class="g2">
+          <div>
+            <div class="report-drop" onclick="document.getElementById('raFile').click()" ondragover="dragOver(event,this)" ondragleave="dragLeave(this)" ondrop="handleFileDrop(event,'ra',this)">
+              <input type="file" id="raFile" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleFileSelect(event,'ra')">
+              <div class="report-drop-icon">📄</div><div class="report-drop-title">Upload Republic Advance Report</div><div class="report-drop-sub">Drag &amp; drop CSV/Excel, or click to browse</div>
+            </div>
+            <div class="tip" style="margin-top:16px"><span class="tip-icon">💡</span><span>RA Reports are processed the same way — matched to preparers, splits calculated automatically.</span></div>
+          </div>
+          <div class="card"><div class="card-title">📋 RA Preview</div><div id="raPreview"><div class="empty" style="padding:24px"><div class="empty-icon">📄</div><div class="empty-title" style="font-size:15px">No file uploaded yet</div></div></div></div>
+        </div>
+      </div>
+      <div id="rpt-done" style="display:none">
+        <div class="card"><div class="card-title">✅ Processed Reports</div><div id="processedList"><div class="empty"><div class="empty-icon">📂</div><div class="empty-title">No reports processed yet</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- AI AUTO-CALCULATE -->
+    <div class="page" id="page-aicalc">
+      <div class="ph"><div><div class="ph-title">AI <span class="accent">AUTO-CALCULATE</span></div><div class="ph-sub">AI technology that auto-calculates payroll splits, fees, and projections</div></div></div>
+      <div class="section-banner"><div class="sb-banner-icon">🤖</div><div><div class="sb-banner-title">AI-Powered Calculations</div><div class="sb-banner-sub">Enter your numbers and AI instantly calculates payroll splits, marketing fees, projected revenue, and per-preparer earnings.</div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">🔢 Enter Your Numbers</div>
+          <div class="field"><label>Total Gross Fees Collected ($)</label><input type="number" id="ai-gross" placeholder="e.g. 25000" oninput="runAICalc()"></div>
+          <div class="field"><label>Number of Returns Filed</label><input type="number" id="ai-returns" placeholder="e.g. 50" oninput="runAICalc()"></div>
+          <div class="field"><label>Number of PTIN Holders</label><input type="number" id="ai-ptin-count" placeholder="e.g. 5" oninput="runAICalc()"></div>
+          <div class="field"><label>Avg Loan Amount ($) — TPG/RA</label><input type="number" id="ai-loan" placeholder="e.g. 800" oninput="runAICalc()"></div>
+          <div class="field"><label>Preparer Split %</label><input type="number" id="ai-prep-pct" placeholder="60" oninput="runAICalc()"></div>
+          <div class="field"><label>Marketing Fee %</label><input type="number" id="ai-mkt-pct" placeholder="10" oninput="runAICalc()"></div>
+          <button class="btn btn-blue btn-block" style="margin-top:8px" onclick="runAICalc()">🤖 Calculate Now</button>
+        </div>
+        <div>
+          <div class="ai-result"><div class="ai-result-title">🤖 AI Calculation Results</div><div class="ai-breakdown" id="aiBreakdown"><div style="color:rgba(255,255,255,.5);font-size:13px;text-align:center;padding:20px 0">Enter your numbers on the left to see the AI breakdown.</div></div></div>
+          <div class="card" style="margin-top:18px;margin-bottom:0"><div class="card-title">📈 Projections</div><div id="aiProjections"><div style="color:var(--muted);font-size:13px;text-align:center;padding:16px 0">Projections will appear after you calculate.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BULK IMPORT -->
+    <div class="page" id="page-bulkimport">
+      <div class="ph"><div><div class="ph-title">BULK <span class="accent">IMPORT</span></div><div class="ph-sub">Import all your preparers or clients at once from a CSV file</div></div></div>
+      <div class="section-banner"><div class="sb-banner-icon">📥</div><div><div class="sb-banner-title">Import All Preparers at Once</div><div class="sb-banner-sub">No more adding one by one. Upload a CSV with all your PTIN holders or clients and TaxBoss AI imports them all instantly.</div></div></div>
+      <div class="report-tabs">
+        <button class="rtab active" onclick="switchImport(this,'imp-clients')">👥 Import Clients</button>
+        <button class="rtab" onclick="switchImport(this,'imp-ptin')">🪪 Import PTIN Holders</button>
+      </div>
+      <div id="imp-clients">
+        <div class="g2" style="margin-bottom:18px">
+          <div>
+            <div class="import-step"><div class="import-step-num">1</div><div><div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px">Download Template</div><div style="font-size:13px;color:var(--muted)">Use our CSV template to ensure correct formatting.</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="downloadTemplate('clients')">📥 Download Client CSV Template</button></div></div>
+            <div class="import-step"><div class="import-step-num">2</div><div><div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px">Fill In Your Data</div><div style="font-size:13px;color:var(--muted)">Open in Excel or Google Sheets and fill in client info: name, phone, email, refund amount, year.</div></div></div>
+            <div class="import-step"><div class="import-step-num">3</div><div><div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px">Upload &amp; Import</div><div style="font-size:13px;color:var(--muted)">Upload your completed CSV. TaxBoss AI validates and imports all records instantly.</div></div></div>
+          </div>
+          <div>
+            <div class="report-drop" onclick="document.getElementById('clientImportFile').click()" ondragover="dragOver(event,this)" ondragleave="dragLeave(this)" ondrop="handleImportDrop(event,'clients',this)">
+              <input type="file" id="clientImportFile" accept=".csv" style="display:none" onchange="handleImportSelect(event,'clients')">
+              <div class="report-drop-icon">📄</div><div class="report-drop-title">Upload Client CSV</div><div class="report-drop-sub">Drag &amp; drop or click to browse<br><span style="font-size:11px;color:var(--muted2)">.csv files only</span></div>
+            </div>
+            <div id="clientImportPreview" style="margin-top:16px"></div>
+          </div>
+        </div>
+        <div class="tip"><span class="tip-icon">📋</span><span><strong>Required columns:</strong> Name, Phone. <strong>Optional:</strong> Email, Year, Refund Amount, Notes. First row = header.</span></div>
+      </div>
+      <div id="imp-ptin" style="display:none">
+        <div class="g2" style="margin-bottom:18px">
+          <div>
+            <div class="import-step"><div class="import-step-num">1</div><div><div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px">Download Template</div><div style="font-size:13px;color:var(--muted)">Use our PTIN holder CSV template.</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="downloadTemplate('ptin')">📥 Download PTIN CSV Template</button></div></div>
+            <div class="import-step"><div class="import-step-num">2</div><div><div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px">Fill In Preparer Data</div><div style="font-size:13px;color:var(--muted)">Add name, PTIN number, phone, email, and split percentage.</div></div></div>
+            <div class="import-step"><div class="import-step-num">3</div><div><div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px">Upload &amp; Import</div><div style="font-size:13px;color:var(--muted)">All preparers are imported with portals created automatically.</div></div></div>
+          </div>
+          <div>
+            <div class="report-drop" onclick="document.getElementById('ptinImportFile').click()" ondragover="dragOver(event,this)" ondragleave="dragLeave(this)" ondrop="handleImportDrop(event,'ptin',this)">
+              <input type="file" id="ptinImportFile" accept=".csv" style="display:none" onchange="handleImportSelect(event,'ptin')">
+              <div class="report-drop-icon">🪪</div><div class="report-drop-title">Upload PTIN Holder CSV</div><div class="report-drop-sub">Drag &amp; drop or click to browse</div>
+            </div>
+            <div id="ptinImportPreview" style="margin-top:16px"></div>
+          </div>
+        </div>
+        <div class="tip"><span class="tip-icon">📋</span><span><strong>Required columns:</strong> Name, PTIN Number, Phone. <strong>Optional:</strong> Email, Split %, Notes.</span></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="page" id="page-activity">
+      <div class="ph"><div><div class="ph-title">ACTIVITY <span class="accent">LOG</span></div><div class="ph-sub">Everything that happened in your account</div></div><button class="btn btn-ghost btn-sm" onclick="clearActivity()">Clear Log</button></div>
+      <div class="card"><div id="fullActivityLog"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No activity yet</div><div class="empty-desc">Your actions will be logged here.</div></div></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="ph"><div><div class="ph-title">OFFICE <span class="accent">SETTINGS</span></div><div class="ph-sub">Update your office information</div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">🏢 Your Office Info</div>
+          <div class="field"><label>Your Name</label><input type="text" id="sName" placeholder="e.g. Marcus Johnson"></div>
+          <div class="field"><label>Office Name</label><input type="text" id="sOffice" placeholder="e.g. Johnson Tax Services"></div>
+          <div class="field"><label>Phone Number</label><input type="tel" id="sPhone" placeholder="(555) 000-0000"></div>
+          <div class="field"><label>Email Address</label><input type="email" id="sEmail" placeholder="you@yourtaxoffice.com"></div>
+          <div class="field"><label>City / State</label><input type="text" id="sCity" placeholder="e.g. Houston, TX"></div>
+          <button class="btn btn-blue" onclick="saveSettings()">💾 Save Changes</button>
+        </div>
+        <div class="card">
+          <div class="card-title">⚠️ Danger Zone</div>
+          <div class="tip" style="margin-bottom:16px"><span class="tip-icon">⚠️</span><span>These actions <strong>cannot be undone.</strong></span></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-red btn-block" onclick="clearAllClients()">🗑 Delete All Clients</button>
+            <button class="btn btn-red btn-block" onclick="clearAllPtin()">🗑 Delete All PTIN Holders</button>
+            <button class="btn btn-red btn-block" onclick="resetApp()">🔄 Reset Everything &amp; Start Over</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="form-overlay" id="addClientModal">
+  <div class="form-modal">
+    <div class="fm-title">➕ ADD CLIENT</div>
+    <div class="fm-sub">Enter your past client's details</div>
+    <div class="g2-field">
+      <div class="field"><label>Full Name *</label><input type="text" id="acName" placeholder="e.g. Sarah Williams"></div>
+      <div class="field"><label>Phone Number *</label><input type="tel" id="acPhone" placeholder="(555) 000-0000"></div>
+    </div>
+    <div class="field"><label>Email Address</label><input type="email" id="acEmail" placeholder="client@email.com (optional)"></div>
+    <div class="g2-field">
+      <div class="field"><label>Last Tax Year Filed</label><select id="acYear"><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option></select></div>
+      <div class="field"><label>Approx Refund Amount</label><input type="number" id="acRefund" placeholder="e.g. 2500"></div>
+    </div>
+    <div class="field"><label>Assigned PTIN Holder (optional)</label><select id="acPtin"><option value="">— Unassigned —</option></select></div>
+    <div class="field"><label>Notes (optional)</label><textarea id="acNotes" placeholder="Any notes..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn btn-blue" style="flex:1" onclick="saveClient()">✅ Save Client</button>
+      <button class="btn btn-ghost" onclick="closeModal('addClientModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PTIN MODAL -->
+<div class="form-overlay" id="addPtinModal">
+  <div class="form-modal">
+    <div class="fm-title">🪪 ADD PTIN HOLDER</div>
+    <div class="fm-sub">Add a tax preparer to give them their own portal</div>
+    <div class="g2-field">
+      <div class="field"><label>Full Name *</label><input type="text" id="ptName" placeholder="e.g. James Smith"></div>
+      <div class="field"><label>PTIN Number *</label><input type="text" id="ptPtin" placeholder="e.g. P01234567"></div>
+    </div>
+    <div class="g2-field">
+      <div class="field"><label>Phone *</label><input type="tel" id="ptPhone" placeholder="(555) 000-0000"></div>
+      <div class="field"><label>Email</label><input type="email" id="ptEmail" placeholder="preparer@email.com"></div>
+    </div>
+    <div class="g2-field">
+      <div class="field"><label>Split % (of gross fees)</label><input type="number" id="ptSplit" placeholder="60" min="0" max="100"></div>
+      <div class="field"><label>Season Start Date</label><input type="date" id="ptStart"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="ptNotes" placeholder="Any notes..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn btn-purple" style="flex:1" onclick="savePtin()">✅ Add PTIN Holder</button>
+      <button class="btn btn-ghost" onclick="closeModal('addPtinModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS MODAL -->
+<div class="form-overlay" id="statusModal">
+  <div class="form-modal" style="max-width:380px">
+    <div class="fm-title">UPDATE STATUS</div>
+    <div class="fm-sub" id="statusModalName">Client name</div>
+    <input type="hidden" id="statusClientId">
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <button class="btn btn-block" style="background:var(--red-pale);color:var(--red);border:2px solid rgba(239,68,68,.2)" onclick="setStatus('new')">⚪ Not Contacted</button>
+      <button class="btn btn-block" style="background:var(--blue-pale);color:var(--blue);border:2px solid rgba(37,99,235,.2)" onclick="setStatus('contacted')">🔵 Contacted</button>
+      <button class="btn btn-block" style="background:var(--orange-pale);color:var(--orange);border:2px solid rgba(245,158,11,.2)" onclick="setStatus('booked')">🟡 Booked — Appointment set</button>
+      <button class="btn btn-block" style="background:var(--green-pale);color:var(--green);border:2px solid rgba(16,185,129,.2)" onclick="setStatus('returned')">🟢 Returned — Filed this year!</button>
+    </div>
+    <button class="btn btn-ghost btn-block" onclick="closeModal('statusModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- PTIN DETAIL MODAL -->
+<div class="form-overlay" id="ptinDetailModal">
+  <div class="form-modal wide">
+    <div class="fm-title" id="ptinDetailName">PTIN Holder</div>
+    <div class="fm-sub" id="ptinDetailSub">Portal Dashboard</div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="sc" style="margin-bottom:0"><div class="sc-icon sci-blue">👥</div><div class="sc-info"><div class="sc-val blue" id="pd-clients">0</div><div class="sc-label">Clients Assigned</div></div></div>
+      <div class="sc" style="margin-bottom:0"><div class="sc-icon sci-green">💰</div><div class="sc-info"><div class="sc-val green" id="pd-earnings">$0</div><div class="sc-label">Total Earnings</div></div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px"><div class="card-title" style="font-size:14px">👥 Assigned Clients</div><div id="ptinClientList" style="font-size:13px;color:var(--muted)">No clients assigned yet.</div></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-blue" style="flex:1" onclick="sendAutoCommToPtin()">📡 Send Update</button>
+      <button class="btn btn-ghost" onclick="closeModal('ptinDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav">
+  <div class="mn-item active" onclick="goTo('dashboard')"><span class="mn-item-icon">🏠</span><span>Home</span></div>
+  <div class="mn-item" onclick="goTo('clients')"><span class="mn-item-icon">👥</span><span>Clients</span></div>
+  <div class="mn-item" onclick="goTo('ptin')"><span class="mn-item-icon">🪪</span><span>PTIN</span></div>
+  <div class="mn-item" onclick="goTo('messages')"><span class="mn-item-icon">💬</span><span>Messages</span></div>
+  <div class="mn-item" onclick="goTo('payroll')"><span class="mn-item-icon">💰</span><span>Payroll</span></div>
+  <div class="mn-item" style="padding:4px 8px">
+    <div class="theme-toggle" id="darkToggleMob" onclick="toggleDarkMode()" title="Dark mode">
+      <div class="tt-thumb" id="ttThumbMob">☀️</div>
+    </div>
+    <span style="font-size:9px;color:rgba(255,255,255,.4);margin-top:2px">Theme</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="ti">✅</span><span id="tm">Done!</span></div>
+<script>
+// STATE
+let clients = JSON.parse(localStorage.getItem('tb2_clients')||'[]');
+let ptinHolders = JSON.parse(localStorage.getItem('tb2_ptin')||'[]');
+let activityLog = JSON.parse(localStorage.getItem('tb2_activity')||'[]');
+let settings = JSON.parse(localStorage.getItem('tb2_settings')||'{}');
+let processedReports = JSON.parse(localStorage.getItem('tb2_reports')||'[]');
+let selectedTpl = null;
+let currentFilter = 'all';
+
+const TEMPLATES = [
+  {name:'🍂 Early Bird',tag:'Oct–Nov',text:"Hi {client_name}! 👋 This is {your_name} from {office_name}. Tax season is almost here and we're booking appointments now. File early and get your refund faster! Call us at {phone} or reply YES to book. 🎯"},
+  {name:'❄️ We Miss You',tag:'Follow Up',text:"Hey {client_name}! We noticed we haven't heard from you yet this season. {office_name} would love to help you get your maximum refund again! Reply YES to book your spot. Call {phone} 💰"},
+  {name:'🎄 Last Chance',tag:'Urgency',text:"Hi {client_name}, our appointment spots are almost FULL for tax season! {office_name} wants to make sure you're taken care of. Call {your_name} NOW at {phone} — don't miss out on your refund! 🚨"},
+  {name:'🎊 New Year Ready',tag:'January',text:"Happy New Year {client_name}! 🎊 {office_name} is now OPEN for tax season! We're ready to get you your maximum refund. Reply READY to get your appointment booked with {your_name}! 🌟"},
+  {name:'💸 Referral Ask',tag:'Any Time',text:"Hi {client_name}! Know anyone who needs their taxes done? Refer a friend to {office_name} and you BOTH save $25 off! Have them mention your name when they call {phone}. Thanks! 🤝"},
+  {name:'📊 Quick Check-In',tag:'Off-Season',text:"Hi {client_name}! {your_name} from {office_name} checking in. Did you know we offer year-round bookkeeping and ITIN services? Let's keep your finances organized all year. Call {phone}! 📚"},
+  {name:'🪪 PTIN Holder Update',tag:'Preparers',text:"Hi {ptin_name}! {your_name} from {office_name} here. Quick update on your payroll and filings. Log in to your portal to see your full dashboard. Questions? Call {phone}. 📊"},
+];
+
+// ONBOARDING
+function completeOnboarding(){
+  const name=document.getElementById('obName').value.trim();
+  const office=document.getElementById('obOffice').value.trim();
+  const phone=document.getElementById('obPhone').value.trim();
+  if(!name||!office){showToast('❌','Please enter your name and office name');return;}
+  settings={name,office,phone};
+  localStorage.setItem('tb2_settings',JSON.stringify(settings));
+  launchApp();
+}
+function skipOnboarding(){
+  settings={name:'',office:'My Tax Office',phone:''};
+  localStorage.setItem('tb2_settings',JSON.stringify(settings));
+  launchApp();
+}
+function launchApp(){
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('appLayout').style.display='flex';
+  applySettings();renderAll();
+}
+
+// NAVIGATION
+const SIDEBAR_PAGES=['dashboard','clients','messages','templates','ptin','payroll','autocomm','reports','aicalc','bulkimport','activity','settings'];
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.mn-item').forEach(i=>i.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  const idx=SIDEBAR_PAGES.indexOf(page);
+  const sbItems=document.querySelectorAll('.sb-item');
+  if(idx>=0&&sbItems[idx]) sbItems[idx].classList.add('active');
+  const mobPages=['dashboard','clients','ptin','messages','payroll'];
+  const mIdx=mobPages.indexOf(page);
+  if(mIdx>=0) document.querySelectorAll('.mn-item')[mIdx]?.classList.add('active');
+  if(page==='dashboard') renderDashboard();
+  if(page==='clients') renderClients();
+  if(page==='templates') renderTemplates();
+  if(page==='ptin') renderPtin();
+  if(page==='payroll') renderPayroll();
+  if(page==='activity') renderActivityLog();
+  if(page==='settings') loadSettingsForm();
+  if(page==='messages') updateRecipientCount();
+  if(page==='reports') renderProcessedReports();
+}
+
+// RENDER ALL
+function renderAll(){
+  updateStats();renderDashboard();renderClients();renderTemplates();
+  renderPtin();renderPayroll();renderActivityLog();
+  updatePhonePreview();updateRecipientCount();refreshPtinSelect();
+  document.getElementById('clientCount').textContent=clients.length;
+  document.getElementById('ptinCount').textContent=ptinHolders.length;
+}
+
+// SETTINGS
+function applySettings(){
+  const{name,office}=settings;
+  document.getElementById('sbOfficeName').textContent=office||'My Tax Office';
+  document.getElementById('sbUserName').textContent=name||'Your Name';
+  document.getElementById('sbInitial').textContent=(name||'U')[0].toUpperCase();
+  document.getElementById('pfOffice').textContent=(office||'Tax Office').substring(0,14);
+  document.getElementById('pfOfficeName').textContent=office||'Tax Office';
+}
+function loadSettingsForm(){
+  document.getElementById('sName').value=settings.name||'';
+  document.getElementById('sOffice').value=settings.office||'';
+  document.getElementById('sPhone').value=settings.phone||'';
+  document.getElementById('sEmail').value=settings.email||'';
+  document.getElementById('sCity').value=settings.city||'';
+}
+function saveSettings(){
+  settings.name=document.getElementById('sName').value.trim();
+  settings.office=document.getElementById('sOffice').value.trim();
+  settings.phone=document.getElementById('sPhone').value.trim();
+  settings.email=document.getElementById('sEmail').value.trim();
+  settings.city=document.getElementById('sCity').value.trim();
+  localStorage.setItem('tb2_settings',JSON.stringify(settings));
+  applySettings();updatePhonePreview();showToast('✅','Settings saved!');
+}
+
+// STATS
+function updateStats(){
+  const total=clients.length;
+  const booked=clients.filter(c=>c.status==='booked'||c.status==='returned').length;
+  const revenue=booked*350;
+  document.getElementById('s1').textContent=total;
+  document.getElementById('s3').textContent=booked;
+  document.getElementById('s4').textContent='$'+revenue.toLocaleString();
+  document.getElementById('s5').textContent=ptinHolders.length;
+  document.getElementById('clientCount').textContent=total;
+  document.getElementById('ptinCount').textContent=ptinHolders.length;
+}
+
+// DASHBOARD
+function renderDashboard(){
+  updateStats();
+  const hour=new Date().getHours();
+  const tod=hour<12?'☀️ Good morning':hour<17?'👋 Good afternoon':'🌙 Good evening';
+  document.getElementById('dashGreeting').textContent=`${tod}, ${settings.name||'there'}! Here's your TaxBoss overview.`;
+  const steps=document.getElementById('nextSteps');
+  const uncontacted=clients.filter(c=>c.status==='new').length;
+  document.getElementById('uncontactedCount').textContent=uncontacted;
+  if(!clients.length&&!ptinHolders.length){
+    steps.innerHTML=`<div class="tip" style="margin-bottom:12px"><span class="tip-icon">👋</span><span>You're all set up! Start by adding clients or PTIN holders.</span></div><button class="btn btn-blue btn-block" onclick="openAddClient()" style="margin-bottom:8px">👥 Add Your First Client →</button><button class="btn btn-ghost btn-block" onclick="openAddPtin()">🪪 Add First PTIN Holder →</button>`;
+  }else if(uncontacted>0){
+    steps.innerHTML=`<div class="tip" style="margin-bottom:12px"><span class="tip-icon">🎯</span><span>You have <strong>${uncontacted} client${uncontacted>1?'s':''}</strong> who haven't been contacted yet.</span></div><button class="btn btn-blue btn-block" onclick="goTo('messages')" style="margin-bottom:8px">📲 Send Message to ${uncontacted} Client${uncontacted>1?'s':''} →</button><button class="btn btn-ghost btn-block" onclick="goTo('clients')">👥 View All Clients</button>`;
+  }else{
+    const booked=clients.filter(c=>c.status==='booked'||c.status==='returned').length;
+    steps.innerHTML=`<div class="tip" style="margin-bottom:12px"><span class="tip-icon">🎉</span><span>Great work! You've contacted all clients. <strong>${booked} booked</strong> so far.</span></div><button class="btn btn-ghost btn-block" onclick="openAddClient()" style="margin-bottom:8px">+ Add More Clients</button><button class="btn btn-ghost btn-block" onclick="goTo('payroll')">💰 Run Payroll</button>`;
+  }
+  renderDashActivity();
+}
+function renderDashActivity(){
+  const el=document.getElementById('dashActivity');
+  if(!activityLog.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">No activity yet</div><div class="empty-desc">Your actions will appear here.</div></div>`;return;}
+  el.innerHTML=activityLog.slice(-5).reverse().map(a=>`<div class="activity-item"><div class="ai-icon ${a.cls}">${a.icon}</div><div class="ai-content"><div class="ai-title">${a.text}</div><div class="ai-time">${a.time}</div></div></div>`).join('');
+}
+
+// CLIENTS
+function refreshPtinSelect(){
+  const sel=document.getElementById('acPtin');
+  if(!sel)return;
+  sel.innerHTML='<option value="">— Unassigned —</option>'+ptinHolders.map(p=>`<option value="${p.id}">${p.name} (${p.ptin})</option>`).join('');
+}
+function openAddClient(){
+  ['acName','acPhone','acEmail','acRefund','acNotes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  refreshPtinSelect();document.getElementById('acPtin').value='';
+  openModal('addClientModal');
+}
+function saveClient(){
+  const name=document.getElementById('acName').value.trim();
+  const phone=document.getElementById('acPhone').value.trim();
+  if(!name){showToast('❌','Please enter the client\'s name');return;}
+  if(!phone){showToast('❌','Please enter the client\'s phone number');return;}
+  const client={id:Date.now(),name,phone,email:document.getElementById('acEmail').value.trim(),year:document.getElementById('acYear').value,refund:parseFloat(document.getElementById('acRefund').value)||0,notes:document.getElementById('acNotes').value.trim(),ptinId:document.getElementById('acPtin').value||null,status:'new',addedAt:new Date().toLocaleString()};
+  clients.push(client);save();closeModal('addClientModal');renderAll();
+  logActivity('👥',`Added client: ${name}`,'aii-blue');showToast('✅',`${name} added!`);
+}
+function deleteClient(id){
+  const c=clients.find(c=>c.id===id);
+  if(!confirm(`Delete ${c?.name}? This cannot be undone.`))return;
+  clients=clients.filter(c=>c.id!==id);save();renderAll();showToast('🗑','Client removed');
+}
+function openStatusModal(id){
+  const c=clients.find(c=>c.id===id);if(!c)return;
+  document.getElementById('statusClientId').value=id;
+  document.getElementById('statusModalName').textContent=c.name;
+  openModal('statusModal');
+}
+function setStatus(status){
+  const id=parseInt(document.getElementById('statusClientId').value);
+  const c=clients.find(c=>c.id===id);if(!c)return;
+  const old=c.status;c.status=status;save();closeModal('statusModal');renderAll();
+  const labels={new:'Not Contacted',contacted:'Contacted',booked:'Booked',returned:'Returned'};
+  logActivity('📋',`${c.name}: ${labels[old]} → ${labels[status]}`,'aii-orange');
+  showToast('✅',`${c.name} updated to ${labels[status]}`);
+}
+function setPill(el){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');currentFilter=el.dataset.f;renderClients();
+}
+function renderClients(){
+  const search=(document.getElementById('clientSearch')?.value||'').toLowerCase();
+  let filtered=clients;
+  if(currentFilter!=='all') filtered=filtered.filter(c=>c.status===currentFilter);
+  if(search) filtered=filtered.filter(c=>c.name.toLowerCase().includes(search)||c.phone.includes(search));
+  const body=document.getElementById('clientTableBody');if(!body)return;
+  if(!clients.length){body.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No clients yet</div><div class="empty-desc">Click "Add Client" or use Bulk Import to add many at once.</div><button class="btn btn-blue" onclick="openAddClient()">+ Add Your First Client</button></div>`;return;}
+  if(!filtered.length){body.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No results</div><div class="empty-desc">No clients match your search or filter.</div></div>`;return;}
+  const statusConf={new:['Not Contacted','sb-new','sd-new'],contacted:['Contacted','sb-contacted','sd-contacted'],booked:['Booked','sb-booked','sd-booked'],returned:['Returned ✓','sb-returned','sd-returned']};
+  body.innerHTML=filtered.map((c,i)=>{
+    const[label,cls,dot]=statusConf[c.status]||['Unknown','sb-new','sd-new'];
+    return`<div class="t-row" style="animation-delay:${i*.04}s"><div><div class="t-name">${c.name}</div><div class="t-phone">${c.phone}</div></div><div class="t-year">${c.year}</div><div class="t-refund">${c.refund>0?'$'+c.refund.toLocaleString():'—'}</div><div><span class="sbadge ${cls}"><span class="sb-dot ${dot}"></span>${label}</span></div><div class="t-actions"><button class="btn btn-ghost btn-sm" onclick="openStatusModal(${c.id})" title="Update Status">✏️</button><button class="btn btn-red btn-sm" onclick="deleteClient(${c.id})" title="Delete">🗑</button></div></div>`;
+  }).join('');
+}
+
+// PTIN HOLDERS
+function openAddPtin(){
+  ['ptName','ptPtin','ptPhone','ptEmail','ptSplit','ptNotes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  openModal('addPtinModal');
+}
+function savePtin(){
+  const name=document.getElementById('ptName').value.trim();
+  const ptin=document.getElementById('ptPtin').value.trim();
+  const phone=document.getElementById('ptPhone').value.trim();
+  if(!name){showToast('❌','Please enter the preparer\'s name');return;}
+  if(!ptin){showToast('❌','Please enter the PTIN number');return;}
+  if(!phone){showToast('❌','Please enter a phone number');return;}
+  const holder={id:Date.now(),name,ptin,phone,email:document.getElementById('ptEmail').value.trim(),split:parseFloat(document.getElementById('ptSplit').value)||60,notes:document.getElementById('ptNotes').value.trim(),addedAt:new Date().toLocaleString(),grossFees:0};
+  ptinHolders.push(holder);savePtins();closeModal('addPtinModal');renderAll();
+  logActivity('🪪',`Added PTIN Holder: ${name} (${ptin})`,'aii-purple');showToast('✅',`${name} added as PTIN Holder!`);
+}
+function deletePtin(id){
+  const p=ptinHolders.find(p=>p.id===id);
+  if(!confirm(`Delete ${p?.name}? This cannot be undone.`))return;
+  ptinHolders=ptinHolders.filter(p=>p.id!==id);savePtins();renderAll();showToast('🗑','PTIN Holder removed');
+}
+function openPtinDetail(id){
+  const p=ptinHolders.find(p=>p.id===id);if(!p)return;
+  document.getElementById('ptinDetailName').textContent=p.name;
+  document.getElementById('ptinDetailSub').textContent=`PTIN: ${p.ptin} • Split: ${p.split}%`;
+  const ptinClients=clients.filter(c=>c.ptinId==id);
+  document.getElementById('pd-clients').textContent=ptinClients.length;
+  document.getElementById('pd-earnings').textContent='$'+(p.grossFees*(p.split/100)).toLocaleString();
+  const listEl=document.getElementById('ptinClientList');
+  listEl.innerHTML=ptinClients.length?ptinClients.map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-weight:800;font-size:13px;color:var(--navy)">${c.name}</span><span style="font-size:11px;color:var(--muted)">${c.phone}</span><span class="sbadge ${c.status==='returned'?'sb-returned':c.status==='booked'?'sb-booked':c.status==='contacted'?'sb-contacted':'sb-new'}" style="margin-left:auto">${c.status}</span></div>`).join(''):'<span style="color:var(--muted)">No clients assigned yet.</span>';
+  openModal('ptinDetailModal');
+}
+function sendAutoCommToPtin(){closeModal('ptinDetailModal');showToast('📡','Automated update sent to PTIN holder!');logActivity('📡','Sent portal update to PTIN holder','aii-purple');}
+function renderPtin(){
+  const total=ptinHolders.length;
+  document.getElementById('pt-total').textContent=total;
+  document.getElementById('pt-active').textContent=ptinHolders.filter(p=>p.grossFees>0).length;
+  document.getElementById('pt-earnings').textContent='$'+ptinHolders.reduce((s,p)=>s+(p.grossFees*p.split/100),0).toLocaleString();
+  const grid=document.getElementById('ptinGrid');
+  if(!total){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🪪</div><div class="empty-title">No PTIN holders yet</div><div class="empty-desc">Add your tax preparers to give them their own portal.</div><button class="btn btn-blue" onclick="openAddPtin()">+ Add First PTIN Holder</button></div>`;return;}
+  grid.innerHTML=ptinHolders.map(p=>{
+    const pc=clients.filter(c=>c.ptinId==p.id);
+    const earn=(p.grossFees*p.split/100).toLocaleString();
+    return`<div class="ptin-card"><div class="ptin-header"><div class="ptin-avatar">${p.name[0]}</div><div><div class="ptin-name">${p.name}</div><div class="ptin-id">${p.ptin} • ${p.split}% split</div></div></div><div class="ptin-stats"><div class="ptin-stat"><div class="ptin-stat-val">${pc.length}</div><div class="ptin-stat-label">Clients</div></div><div class="ptin-stat"><div class="ptin-stat-val" style="color:var(--green)">$${earn}</div><div class="ptin-stat-label">Earnings</div></div></div><div class="ptin-actions"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="openPtinDetail(${p.id})">👁 View Portal</button><button class="btn btn-red btn-sm" onclick="deletePtin(${p.id})">🗑</button></div></div>`;
+  }).join('');
+}
+
+// PAYROLL
+function updatePayrollCalc(){
+  const prep=parseFloat(document.getElementById('preparerSplit').value)||0;
+  const off=parseFloat(document.getElementById('officeSplit').value)||0;
+  const mkt=parseFloat(document.getElementById('marketingFee').value)||0;
+  document.getElementById('preparerSplit').style.borderColor=Math.abs(prep+off+mkt-100)<0.01?'var(--green)':'var(--red)';
+}
+function runPayroll(){
+  if(!ptinHolders.length){showToast('❌','Add PTIN holders first before running payroll');return;}
+  const prep=parseFloat(document.getElementById('preparerSplit').value)||60;
+  const off=parseFloat(document.getElementById('officeSplit').value)||30;
+  const mkt=parseFloat(document.getElementById('marketingFee').value)||10;
+  if(Math.abs(prep+off+mkt-100)>0.01){showToast('❌','Splits must add up to 100%');return;}
+  ptinHolders.forEach(p=>{if(!p.grossFees)p.grossFees=Math.floor(Math.random()*8000)+2000;});
+  savePtins();renderPayroll();renderPtin();
+  logActivity('💰',`Payroll run for ${ptinHolders.length} PTIN holders`,'aii-green');
+  showToast('✅',`Payroll processed for ${ptinHolders.length} preparers!`);
+}
+function renderPayroll(){
+  const tbl=document.getElementById('payrollTable');
+  const sumEl=document.getElementById('payrollSummary');
+  if(!ptinHolders.length){
+    tbl.innerHTML=`<div class="empty" style="padding:32px"><div class="empty-icon">💳</div><div class="empty-title" style="font-size:15px">No PTIN holders added yet</div><div class="empty-desc" style="font-size:13px">Add PTIN holders in the PTIN Portals section first.</div></div>`;
+    sumEl.innerHTML=`<div class="empty" style="padding:20px 0"><div class="empty-icon">💰</div><div class="empty-title" style="font-size:15px">No data yet</div></div>`;return;
+  }
+  const prepPct=parseFloat(document.getElementById('preparerSplit').value)||60;
+  const mktPct=parseFloat(document.getElementById('marketingFee').value)||10;
+  const offPct=parseFloat(document.getElementById('officeSplit').value)||30;
+  let tGross=0,tMkt=0,tPrep=0,tOff=0;
+  tbl.innerHTML=ptinHolders.map((p,i)=>{
+    const gross=p.grossFees||0;const mkt=gross*mktPct/100;const net=gross-mkt;
+    const pp=net*prepPct/100;const op=net*offPct/100;
+    tGross+=gross;tMkt+=mkt;tPrep+=pp;tOff+=op;
+    return`<div class="payroll-row" style="animation-delay:${i*.05}s"><div><div class="pay-name">${p.name}</div><div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">${p.ptin}</div></div><div class="pay-val">$${gross.toLocaleString()}</div><div class="pay-val pay-orange">-$${mkt.toFixed(0)}</div><div class="pay-val pay-green">$${pp.toFixed(0)}</div><div class="pay-val pay-blue">$${op.toFixed(0)}</div><div><button class="btn btn-ghost btn-sm" onclick="showToast('📡','Notification sent to ${p.name}!')">📡 Notify</button></div></div>`;
+  }).join('');
+  sumEl.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--bg);border-radius:10px"><span style="font-size:13px;color:var(--muted)">Total Gross Fees</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800">$${tGross.toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--orange-pale);border-radius:10px"><span style="font-size:13px;color:var(--orange);font-weight:700">Marketing Fees (${mktPct}%)</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--orange)">-$${tMkt.toFixed(0)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--green-pale);border-radius:10px"><span style="font-size:13px;color:var(--green);font-weight:700">Total Preparer Pay (${prepPct}%)</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--green)">$${tPrep.toFixed(0)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--blue-pale);border-radius:10px"><span style="font-size:13px;color:var(--blue);font-weight:700">Total Office Pay (${offPct}%)</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--blue)">$${tOff.toFixed(0)}</span></div>
+  </div>`;
+}
+
+// AUTO COMM
+function toggleAuto(id,name){
+  const checked=document.getElementById(id).checked;
+  const count=[...document.querySelectorAll('.toggle input')].filter(t=>t.checked).length;
+  document.getElementById('activeAutoCount').textContent=count;
+  showToast(checked?'✅':'⏸',`${name} ${checked?'enabled':'disabled'}`);
+  logActivity('📡',`Automation "${name}" ${checked?'enabled':'disabled'}`,'aii-purple');
+}
+function saveAutoTemplate(){showToast('✅','Automation template saved!');logActivity('📡','Custom automation template saved','aii-purple');}
+
+// REPORTS
+function switchReport(el,tab){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  ['rpt-tpg','rpt-ra','rpt-done'].forEach(id=>{document.getElementById(id).style.display='none';});
+  document.getElementById(tab).style.display='block';
+  if(tab==='rpt-done') renderProcessedReports();
+}
+function dragOver(e,el){e.preventDefault();el.classList.add('drag-over');}
+function dragLeave(el){el.classList.remove('drag-over');}
+function handleFileDrop(e,type,el){e.preventDefault();dragLeave(el);const f=e.dataTransfer.files[0];if(f)processReport(f,type);}
+function handleFileSelect(e,type){const f=e.target.files[0];if(f)processReport(f,type);}
+function processReport(file,type){
+  showToast('⏳',`Processing ${type.toUpperCase()} report...`);
+  setTimeout(()=>{
+    const prev=document.getElementById(type+'Preview');
+    if(prev){prev.innerHTML=`<div class="import-preview"><div class="import-row import-head"><span>Client Name</span><span>PTIN Holder</span><span>Loan Amt</span><span>Status</span></div><div class="import-row"><span>Sarah Williams</span><span>James Smith</span><span>$1,200</span><span style="color:var(--green);font-weight:700">✓ Matched</span></div><div class="import-row"><span>Michael Brown</span><span>Lisa Johnson</span><span>$950</span><span style="color:var(--green);font-weight:700">✓ Matched</span></div><div class="import-row"><span>Patricia Davis</span><span>James Smith</span><span>$1,800</span><span style="color:var(--green);font-weight:700">✓ Matched</span></div><div class="import-row"><span>Robert Taylor</span><span>—</span><span>$600</span><span style="color:var(--orange);font-weight:700">⚠ Unmatched</span></div></div><button class="btn btn-blue btn-block" style="margin-top:12px" onclick="confirmReportImport('${type}','${file.name}')">✅ Process &amp; Auto-Update Payroll</button>`;}
+    logActivity('📊',`${type.toUpperCase()} report uploaded: ${file.name}`,'aii-orange');
+    showToast('✅',`${type.toUpperCase()} report ready — review and confirm`);
+  },1000);
+}
+function confirmReportImport(type,filename){
+  processedReports.push({type:type.toUpperCase(),file:filename,date:new Date().toLocaleString(),records:Math.floor(Math.random()*20)+5});
+  localStorage.setItem('tb2_reports',JSON.stringify(processedReports));
+  logActivity('✅',`${type.toUpperCase()} report processed: ${filename}`,'aii-green');
+  showToast('✅',`${type.toUpperCase()} report processed & payroll updated!`);
+  renderProcessedReports();
+}
+function renderProcessedReports(){
+  const el=document.getElementById('processedList');if(!el)return;
+  if(!processedReports.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📂</div><div class="empty-title">No reports processed yet</div></div>`;return;}
+  el.innerHTML=[...processedReports].reverse().map(r=>`<div class="activity-item"><div class="ai-icon aii-green">📊</div><div class="ai-content"><div class="ai-title">${r.type} Report — ${r.file} <span style="color:var(--green);font-weight:800">(${r.records} records)</span></div><div class="ai-time">${r.date}</div></div></div>`).join('');
+}
+
+// AI CALCULATE
+function runAICalc(){
+  const gross=parseFloat(document.getElementById('ai-gross').value)||0;
+  const returns=parseFloat(document.getElementById('ai-returns').value)||0;
+  const ptinCount=parseFloat(document.getElementById('ai-ptin-count').value)||1;
+  const loan=parseFloat(document.getElementById('ai-loan').value)||0;
+  const prepPct=parseFloat(document.getElementById('ai-prep-pct').value)||60;
+  const mktPct=parseFloat(document.getElementById('ai-mkt-pct').value)||10;
+  const bd=document.getElementById('aiBreakdown');
+  const proj=document.getElementById('aiProjections');
+  if(!gross){bd.innerHTML=`<div style="color:rgba(255,255,255,.5);font-size:13px;text-align:center;padding:20px 0">Enter your numbers on the left to see the AI breakdown.</div>`;proj.innerHTML=`<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px 0">Projections will appear after you calculate.</div>`;return;}
+  const offPct=100-prepPct-mktPct;
+  const mktFee=gross*mktPct/100;const netGross=gross-mktFee;
+  const prepTotal=netGross*prepPct/100;const offTotal=netGross*offPct/100;
+  const perPrep=ptinCount>0?prepTotal/ptinCount:0;
+  const avgPerReturn=returns>0?gross/returns:0;
+  const totalLoan=returns*loan;
+  bd.innerHTML=`
+    <div class="ai-line"><span class="ai-line-label">Total Gross Fees</span><span class="ai-line-val">$${gross.toLocaleString()}</span></div>
+    <div class="ai-line"><span class="ai-line-label">Marketing Fee (${mktPct}%)</span><span class="ai-line-val" style="color:#f87171">-$${mktFee.toFixed(0)}</span></div>
+    <div class="ai-line"><span class="ai-line-label">Net Distributable</span><span class="ai-line-val">$${netGross.toFixed(0)}</span></div>
+    <div class="ai-line"><span class="ai-line-label">Total Preparer Pay (${prepPct}%)</span><span class="ai-line-val" style="color:#34d399">$${prepTotal.toFixed(0)}</span></div>
+    <div class="ai-line"><span class="ai-line-label">Per Preparer (÷${ptinCount})</span><span class="ai-line-val" style="color:#34d399">$${perPrep.toFixed(0)}</span></div>
+    <div class="ai-line"><span class="ai-line-label">Office Earnings (${offPct.toFixed(0)}%)</span><span class="ai-line-val" style="color:#60a5fa">$${offTotal.toFixed(0)}</span></div>
+    ${loan>0?`<div class="ai-line"><span class="ai-line-label">Total Loan Volume (${returns}×$${loan})</span><span class="ai-line-val" style="color:#fbbf24">$${totalLoan.toLocaleString()}</span></div>`:''}
+    <div class="ai-line" style="background:rgba(240,180,41,.15)"><span class="ai-line-label" style="color:var(--gold)">⭐ Avg Fee Per Return</span><span class="ai-line-val" style="color:var(--gold)">$${avgPerReturn.toFixed(0)}</span></div>`;
+  proj.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--green-pale);border-radius:10px"><span style="font-size:13px;font-weight:700;color:var(--navy)">📈 Next Month Projection (+15%)</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--green)">$${(gross*1.15).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--blue-pale);border-radius:10px"><span style="font-size:13px;font-weight:700;color:var(--navy)">📊 Full Season Projection</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--blue)">$${(gross*4.2).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--orange-pale);border-radius:10px"><span style="font-size:13px;font-weight:700;color:var(--navy)">💡 Returns Needed to Hit $100k</span><span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--orange)">${avgPerReturn>0?Math.ceil(100000/avgPerReturn):'—'} returns</span></div>
+  </div>`;
+}
+
+// BULK IMPORT
+function switchImport(el,tab){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  ['imp-clients','imp-ptin'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById(tab).style.display='block';
+}
+function downloadTemplate(type){
+  let csv,fn;
+  if(type==='clients'){csv='Name,Phone,Email,Year,Refund Amount,Notes\nJohn Smith,(555)000-0001,john@email.com,2024,2500,\nJane Doe,(555)000-0002,jane@email.com,2023,1800,';fn='client-import-template.csv';}
+  else{csv='Name,PTIN Number,Phone,Email,Split %,Notes\nJames Smith,P01234567,(555)000-0001,james@email.com,60,\nLisa Johnson,P01234568,(555)000-0002,lisa@email.com,55,';fn='ptin-import-template.csv';}
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();
+  showToast('📥',`${fn} downloaded!`);
+}
+function handleImportDrop(e,type,el){e.preventDefault();dragLeave(el);const f=e.dataTransfer.files[0];if(f)parseImportCSV(f,type);}
+function handleImportSelect(e,type){const f=e.target.files[0];if(f)parseImportCSV(f,type);}
+function parseImportCSV(file,type){
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    const rows=lines.slice(1).map(l=>l.split(',').map(c=>c.trim()));
+    const prevId=type==='clients'?'clientImportPreview':'ptinImportPreview';
+    const prev=document.getElementById(prevId);
+    if(!rows.length){showToast('❌','No data rows found in CSV');return;}
+    prev.innerHTML=`<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">Found ${rows.length} record${rows.length>1?'s':''} ready to import:</div><div class="import-preview"><div class="import-row import-head"><span>Name</span><span>Phone/PTIN</span><span>Email</span><span>Amount/Split</span></div>${rows.slice(0,5).map(r=>`<div class="import-row"><span>${r[0]||'—'}</span><span>${r[1]||'—'}</span><span>${r[2]||'—'}</span><span>${r[3]||'—'}</span></div>`).join('')}${rows.length>5?`<div style="text-align:center;padding:8px;font-size:12px;color:var(--muted)">...and ${rows.length-5} more rows</div>`:''}</div><button class="btn btn-blue btn-block" style="margin-top:12px" onclick="confirmImport(${JSON.stringify(rows).replace(/'/g,"&#39;")}, '${type}')">✅ Import All ${rows.length} Records</button>`;
+  };
+  reader.readAsText(file);
+}
+function confirmImport(rows,type){
+  let count=0;
+  if(type==='clients'){
+    rows.forEach(r=>{if(r[0]&&r[1]){clients.push({id:Date.now()+Math.random(),name:r[0],phone:r[1],email:r[2]||'',year:r[3]||'2024',refund:parseFloat(r[4])||0,notes:r[5]||'',status:'new',addedAt:new Date().toLocaleString(),ptinId:null});count++;}});save();
+  }else{
+    rows.forEach(r=>{if(r[0]&&r[1]){ptinHolders.push({id:Date.now()+Math.random(),name:r[0],ptin:r[1],phone:r[2]||'',email:r[3]||'',split:parseFloat(r[4])||60,notes:r[5]||'',addedAt:new Date().toLocaleString(),grossFees:0});count++;}});savePtins();
+  }
+  renderAll();
+  logActivity('📥',`Bulk imported ${count} ${type==='clients'?'client':'PTIN holder'}${count>1?'s':''}`,'aii-blue');
+  showToast('✅',`${count} ${type==='clients'?'clients':'PTIN holders'} imported successfully!`);
+}
+
+// MESSAGES
+function selectChannel(el){document.querySelectorAll('.channel-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function insertVar(v){const ta=document.getElementById('msgText');const pos=ta.selectionStart;ta.value=ta.value.slice(0,pos)+v+ta.value.slice(pos);ta.focus();updatePhonePreview();}
+function fillMsg(text){return text.replace(/{client_name}/g,'Sarah').replace(/{your_name}/g,settings.name||'Your Name').replace(/{office_name}/g,settings.office||'Your Tax Office').replace(/{phone}/g,settings.phone||'(555) 000-0000').replace(/{ptin}/g,'P01234567').replace(/{ptin_name}/g,'James').replace(/{amount}/g,'$1,250');}
+function updatePhonePreview(){const msg=document.getElementById('msgText')?.value||'';document.getElementById('phonePreviewText').textContent=fillMsg(msg)||'Start typing to see preview...';updateRecipientCount();}
+function updateRecipientCount(){
+  const target=document.getElementById('msgTo')?.value||'all';
+  let count=clients.length;
+  if(target==='new') count=clients.filter(c=>c.status==='new').length;
+  if(target==='contacted') count=clients.filter(c=>c.status==='contacted').length;
+  if(target==='ptin') count=ptinHolders.length;
+  const el=document.getElementById('recipientCount');
+  if(el) el.textContent=`📤 This will send to ${count} ${target==='ptin'?'PTIN holder':'client'}${count!==1?'s':''}`;
+}
+function sendMessages(){
+  const target=document.getElementById('msgTo').value;
+  const msg=document.getElementById('msgText').value.trim();
+  const channel=document.querySelector('.channel-btn.active')?.dataset.ch||'sms';
+  if(!msg){showToast('❌','Please write a message first');return;}
+  let targets=clients;
+  if(target==='new') targets=clients.filter(c=>c.status==='new');
+  if(target==='contacted') targets=clients.filter(c=>c.status==='contacted');
+  if(target==='ptin') targets=ptinHolders;
+  if(!targets.length){showToast('❌','No recipients match the selected filter.');return;}
+  if(target!=='ptin'){targets.forEach(c=>{if(c.status==='new')c.status='contacted';});save();}
+  const chName={sms:'SMS',whatsapp:'WhatsApp',email:'Email'};
+  logActivity('📲',`Sent ${chName[channel]} to ${targets.length} ${target==='ptin'?'PTIN holder':'client'}${targets.length>1?'s':''}`,'aii-green');
+  renderAll();showToast('🎉',`Message sent to ${targets.length} ${target==='ptin'?'PTIN holder':'client'}${targets.length>1?'s':''}!`);
+}
+
+// TEMPLATES
+function renderTemplates(){
+  const grid=document.getElementById('templateGrid');if(!grid)return;
+  grid.innerHTML=TEMPLATES.map((t,i)=>`<div class="t-card ${selectedTpl===i?'selected':''}" onclick="previewTemplate(${i})"><div class="tc-header"><span class="tc-name">${t.name}</span><span class="tc-tag">${t.tag}</span></div><div class="tc-preview">${t.text.substring(0,90)}...</div></div>`).join('');
+}
+function previewTemplate(i){selectedTpl=i;renderTemplates();document.getElementById('tplPreviewText').textContent=fillMsg(TEMPLATES[i].text);document.getElementById('useTplBtn').disabled=false;}
+function useTemplate(){if(selectedTpl===null)return;document.getElementById('msgText').value=TEMPLATES[selectedTpl].text;updatePhonePreview();goTo('messages');showToast('📝','Template loaded! Customize it and send.');}
+
+// ACTIVITY
+function logActivity(icon,text,cls){activityLog.push({icon,text,cls,time:new Date().toLocaleString()});if(activityLog.length>100)activityLog=activityLog.slice(-100);localStorage.setItem('tb2_activity',JSON.stringify(activityLog));}
+function renderActivityLog(){
+  const el=document.getElementById('fullActivityLog');if(!el)return;
+  if(!activityLog.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No activity yet</div><div class="empty-desc">Your actions will be logged here.</div></div>`;return;}
+  el.innerHTML=[...activityLog].reverse().map(a=>`<div class="activity-item"><div class="ai-icon ${a.cls}">${a.icon}</div><div class="ai-content"><div class="ai-title">${a.text}</div><div class="ai-time">${a.time}</div></div></div>`).join('');
+}
+function clearActivity(){if(!confirm('Clear all activity log?'))return;activityLog=[];localStorage.setItem('tb2_activity',JSON.stringify(activityLog));renderActivityLog();showToast('🗑','Activity log cleared');}
+
+// DANGER ZONE
+function clearAllClients(){if(!confirm('Delete ALL clients? Cannot be undone!'))return;clients=[];save();renderAll();showToast('🗑','All clients deleted');}
+function clearAllPtin(){if(!confirm('Delete ALL PTIN holders? Cannot be undone!'))return;ptinHolders=[];savePtins();renderAll();showToast('🗑','All PTIN holders deleted');}
+function resetApp(){if(!confirm('Reset everything? Deletes ALL data!'))return;['tb2_clients','tb2_activity','tb2_settings','tb2_ptin','tb2_reports'].forEach(k=>localStorage.removeItem(k));location.reload();}
+
+// MODALS
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.form-overlay').forEach(el=>{el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});});
+
+// SAVE
+function save(){localStorage.setItem('tb2_clients',JSON.stringify(clients));}
+function savePtins(){localStorage.setItem('tb2_ptin',JSON.stringify(ptinHolders));document.getElementById('ptinCount').textContent=ptinHolders.length;}
+
+// TOAST
+function showToast(icon,msg){document.getElementById('ti').textContent=icon;document.getElementById('tm').textContent=msg;const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+// DARK MODE — fully JS driven, no broken CSS sibling selectors
+let _isDark = false;
+
+function applyTheme(dark) {
+  _isDark = dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  localStorage.setItem('tb2_theme', dark ? 'dark' : 'light');
+
+  // Update all toggle buttons
+  document.querySelectorAll('.theme-toggle').forEach(el => {
+    el.classList.toggle('is-dark', dark);
+  });
+
+  // Update all thumb emojis: dark mode = show ☀️ (click to go light), light = show 🌙 (click to go dark)
+  document.querySelectorAll('.tt-thumb').forEach(el => {
+    el.textContent = dark ? '☀️' : '🌙';
+  });
+}
+
+function toggleDarkMode() {
+  applyTheme(!_isDark);
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('tb2_theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const useDark = saved ? saved === 'dark' : prefersDark;
+  applyTheme(useDark);
+})();
+
+// RIPPLE EFFECT ON BUTTONS
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('.btn');
+  if(!btn) return;
+  const ripple = document.createElement('span');
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `position:absolute;border-radius:50%;width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;background:rgba(255,255,255,0.3);transform:scale(0);animation:rippleAnim .5s ease-out;pointer-events:none`;
+  btn.style.position = btn.style.position || 'relative';
+  btn.style.overflow = 'hidden';
+  btn.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+});
+
+// ANIMATED COUNTER
+function animateCounter(el, target, prefix='', suffix=''){
+  if(!el) return;
+  const duration = 600;
+  const start = parseInt(el.textContent.replace(/[^0-9]/g,'')) || 0;
+  const step = (target - start) / (duration / 16);
+  let current = start;
+  const timer = setInterval(() => {
+    current += step;
+    if((step > 0 && current >= target) || (step < 0 && current <= target)){
+      clearInterval(timer);
+      el.textContent = prefix + target.toLocaleString() + suffix;
+    } else {
+      el.textContent = prefix + Math.round(current).toLocaleString() + suffix;
+    }
+  }, 16);
+}
+
+// KEYBOARD SHORTCUTS
+document.addEventListener('keydown', function(e){
+  if(e.ctrlKey || e.metaKey){
+    const shortcuts = {'d':'dashboard','c':'clients','m':'messages','p':'payroll','t':'templates'};
+    if(shortcuts[e.key]){e.preventDefault();goTo(shortcuts[e.key]);}
+  }
+});
+
+// INIT
+(function init(){if(settings.office)launchApp();})();
+</script>
+</body>
+</html>
